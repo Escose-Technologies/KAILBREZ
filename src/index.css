@@ -86,7 +86,7 @@ img {
 
 .bg-light {
   background-color: var(--light-gray);
-}
+  }
 
 /* Smooth scroll offset for fixed header */
 section {

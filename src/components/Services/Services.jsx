@@ -22,7 +22,14 @@ const Services = () => {
               <h2>{service.title}</h2>
             </div>
             <div className="card service-card" style={{ textAlign: 'left' }}>
-              <img src={service.image} alt={service.title} className="service-img" loading="lazy" />
+              <img 
+                src={service.image} 
+                alt={service.title} 
+                className="service-img" 
+                loading="lazy" 
+                decoding="async"
+                fetchPriority={index === 0 ? "high" : "low"}
+              />
               <p className="mb-1">{service.description}</p>
               <ul className="mb-2" style={{ listStyleType: 'disc', paddingLeft: '20px' }}>
                 {service.features.map((feature, idx) => (

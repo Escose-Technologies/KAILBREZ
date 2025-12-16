@@ -30,8 +30,20 @@ const Header = () => {
   };
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    let ticking = false;
+    
+    const handleScrollThrottled = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScrollThrottled, { passive: true });
+    return () => window.removeEventListener('scroll', handleScrollThrottled);
   }, []);
 
   const handleNavClick = (href) => {
@@ -46,22 +58,25 @@ const Header = () => {
     <header className="header">
       <div className="container nav-container">
         <a href="#home" className="logo" onClick={(e) => { e.preventDefault(); handleNavClick('#home'); }}>
-          <img src="/assets/logo.png" alt="KAILBREZ Logo" />
+          <img src="/assets/logo.png" alt="KAILBREZ Logo" loading="eager" fetchPriority="high" width="40" height="40" />
           <span>KAILBREZ</span>
         </a>
         <button 
           className="mobile-menu-btn" 
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Toggle menu"
+          aria-expanded={isMenuOpen}
+          aria-controls="main-navigation"
         >
           {isMenuOpen ? <FaTimes /> : <FaBars />}
         </button>
-        <nav className={`nav-links ${isMenuOpen ? 'active' : ''}`}>
+        <nav id="main-navigation" className={`nav-links ${isMenuOpen ? 'active' : ''}`} aria-label="Main navigation">
           {navLinks.map((link) => (
             <a
               key={link.id}
               href={link.href}
               className={activeSection === link.id ? 'active' : ''}
+              aria-current={activeSection === link.id ? 'page' : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 handleNavClick(link.href);

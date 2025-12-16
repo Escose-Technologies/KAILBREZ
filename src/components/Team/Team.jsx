@@ -47,7 +47,9 @@ const Team = () => {
                   src={member.image} 
                   alt={member.name} 
                   className={`team-img ${member.name === 'Ratan Choudhary' ? 'team-img-zoom-out' : ''}`} 
-                  loading="lazy" 
+                  loading="lazy"
+                  decoding="async"
+                  fetchPriority="low"
                 />
                 <div className="team-info">
                   <h3>{member.name}</h3>

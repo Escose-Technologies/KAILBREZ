@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaWhatsapp } from 'react-icons/fa';
 import { sendEmail, sendEmailFallback } from '../../utils/emailService';
+import { getEmailError, getPhoneError, getNameError, getMessageError } from '../../utils/validation';
 import './Contact.css';
 
 const Contact = () => {
@@ -22,6 +23,14 @@ const Contact = () => {
   });
   const [loading, setLoading] = useState({ general: false, booking: false });
   const [message, setMessage] = useState({ general: '', booking: '' });
+  const [errors, setErrors] = useState({
+    general: { name: '', email: '', phone: '', message: '' },
+    booking: { name: '', phone: '', message: '' }
+  });
+  const [touched, setTouched] = useState({
+    general: { name: false, email: false, phone: false, message: false },
+    booking: { name: false, phone: false, message: false }
+  });
 
   useEffect(() => {
     // Pre-select service from sessionStorage if available
@@ -32,8 +41,30 @@ const Contact = () => {
     }
   }, []);
 
+  const validateGeneralForm = () => {
+    const newErrors = {
+      name: getNameError(generalForm.name),
+      email: getEmailError(generalForm.email),
+      phone: getPhoneError(generalForm.phone),
+      message: getMessageError(generalForm.message)
+    };
+    setErrors(prev => ({ ...prev, general: newErrors }));
+    return !Object.values(newErrors).some(error => error !== '');
+  };
+
   const handleGeneralSubmit = async (e) => {
     e.preventDefault();
+    
+    // Mark all fields as touched
+    setTouched(prev => ({
+      ...prev,
+      general: { name: true, email: true, phone: true, message: true }
+    }));
+
+    if (!validateGeneralForm()) {
+      return;
+    }
+
     setLoading({ ...loading, general: true });
     setMessage({ ...message, general: '' });
 
@@ -42,6 +73,8 @@ const Contact = () => {
       if (result.success) {
         setMessage({ ...message, general: 'Thank you! Your inquiry has been sent successfully.' });
         setGeneralForm({ name: '', email: '', phone: '', service: 'General', message: '' });
+        setErrors(prev => ({ ...prev, general: { name: '', email: '', phone: '', message: '' } }));
+        setTouched(prev => ({ ...prev, general: { name: false, email: false, phone: false, message: false } }));
       } else {
         // Fallback to mailto
         sendEmailFallback(generalForm, 'general');
@@ -55,8 +88,29 @@ const Contact = () => {
     }
   };
 
+  const validateBookingForm = () => {
+    const newErrors = {
+      name: getNameError(bookingForm.name),
+      phone: getPhoneError(bookingForm.phone),
+      message: bookingForm.message ? getMessageError(bookingForm.message) : ''
+    };
+    setErrors(prev => ({ ...prev, booking: newErrors }));
+    return !Object.values(newErrors).some(error => error !== '');
+  };
+
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
+    
+    // Mark all fields as touched
+    setTouched(prev => ({
+      ...prev,
+      booking: { name: true, phone: true, message: true }
+    }));
+
+    if (!validateBookingForm()) {
+      return;
+    }
+
     setLoading({ ...loading, booking: true });
     setMessage({ ...message, booking: '' });
 
@@ -65,6 +119,8 @@ const Contact = () => {
       if (result.success) {
         setMessage({ ...message, booking: 'Thank you! Your booking request has been sent successfully.' });
         setBookingForm({ name: '', phone: '', service: 'Hotel Stay', date: '', guests: '', budget: '', message: '' });
+        setErrors(prev => ({ ...prev, booking: { name: '', phone: '', message: '' } }));
+        setTouched(prev => ({ ...prev, booking: { name: false, phone: false, message: false } }));
       } else {
         sendEmailFallback(bookingForm, 'booking');
         setMessage({ ...message, booking: 'Opening your email client...' });
@@ -147,11 +203,23 @@ const Contact = () => {
                     type="text"
                     id="general-name"
                     name="name"
-                    className="form-control"
+                    className={`form-control ${touched.general.name && errors.general.name ? 'error' : ''}`}
                     required
                     value={generalForm.name}
-                    onChange={(e) => setGeneralForm({ ...generalForm, name: e.target.value })}
+                    onChange={(e) => {
+                      setGeneralForm({ ...generalForm, name: e.target.value });
+                      if (touched.general.name) {
+                        setErrors(prev => ({ ...prev, general: { ...prev.general, name: getNameError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, general: { ...prev.general, name: true } }));
+                      setErrors(prev => ({ ...prev, general: { ...prev.general, name: getNameError(generalForm.name) } }));
+                    }}
                   />
+                  {touched.general.name && errors.general.name && (
+                    <span className="error-message">{errors.general.name}</span>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="general-email">Email</label>
@@ -159,11 +227,23 @@ const Contact = () => {
                     type="email"
                     id="general-email"
                     name="email"
-                    className="form-control"
+                    className={`form-control ${touched.general.email && errors.general.email ? 'error' : ''}`}
                     required
                     value={generalForm.email}
-                    onChange={(e) => setGeneralForm({ ...generalForm, email: e.target.value })}
+                    onChange={(e) => {
+                      setGeneralForm({ ...generalForm, email: e.target.value });
+                      if (touched.general.email) {
+                        setErrors(prev => ({ ...prev, general: { ...prev.general, email: getEmailError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, general: { ...prev.general, email: true } }));
+                      setErrors(prev => ({ ...prev, general: { ...prev.general, email: getEmailError(generalForm.email) } }));
+                    }}
                   />
+                  {touched.general.email && errors.general.email && (
+                    <span className="error-message">{errors.general.email}</span>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="general-phone">Phone</label>
@@ -171,11 +251,24 @@ const Contact = () => {
                     type="tel"
                     id="general-phone"
                     name="phone"
-                    className="form-control"
+                    className={`form-control ${touched.general.phone && errors.general.phone ? 'error' : ''}`}
                     required
                     value={generalForm.phone}
-                    onChange={(e) => setGeneralForm({ ...generalForm, phone: e.target.value })}
+                    onChange={(e) => {
+                      setGeneralForm({ ...generalForm, phone: e.target.value });
+                      if (touched.general.phone) {
+                        setErrors(prev => ({ ...prev, general: { ...prev.general, phone: getPhoneError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, general: { ...prev.general, phone: true } }));
+                      setErrors(prev => ({ ...prev, general: { ...prev.general, phone: getPhoneError(generalForm.phone) } }));
+                    }}
+                    placeholder="10-digit phone number"
                   />
+                  {touched.general.phone && errors.general.phone && (
+                    <span className="error-message">{errors.general.phone}</span>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="general-service">Select Service</label>
@@ -200,12 +293,29 @@ const Contact = () => {
                   <textarea
                     id="general-message"
                     name="message"
-                    className="form-control"
+                    className={`form-control ${touched.general.message && errors.general.message ? 'error' : ''}`}
                     required
                     rows="4"
+                    maxLength={1000}
                     value={generalForm.message}
-                    onChange={(e) => setGeneralForm({ ...generalForm, message: e.target.value })}
+                    onChange={(e) => {
+                      setGeneralForm({ ...generalForm, message: e.target.value });
+                      if (touched.general.message) {
+                        setErrors(prev => ({ ...prev, general: { ...prev.general, message: getMessageError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, general: { ...prev.general, message: true } }));
+                      setErrors(prev => ({ ...prev, general: { ...prev.general, message: getMessageError(generalForm.message) } }));
+                    }}
+                    placeholder="Please provide details about your inquiry (10-1000 characters)"
                   />
+                  <div className="form-help">
+                    {generalForm.message.length}/1000 characters
+                  </div>
+                  {touched.general.message && errors.general.message && (
+                    <span className="error-message">{errors.general.message}</span>
+                  )}
                 </div>
                 {message.general && (
                   <div className={`form-message ${message.general.includes('Thank you') ? 'success' : 'info'}`}>
@@ -229,11 +339,23 @@ const Contact = () => {
                     type="text"
                     id="booking-name"
                     name="name"
-                    className="form-control"
+                    className={`form-control ${touched.booking.name && errors.booking.name ? 'error' : ''}`}
                     required
                     value={bookingForm.name}
-                    onChange={(e) => setBookingForm({ ...bookingForm, name: e.target.value })}
+                    onChange={(e) => {
+                      setBookingForm({ ...bookingForm, name: e.target.value });
+                      if (touched.booking.name) {
+                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, name: getNameError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, booking: { ...prev.booking, name: true } }));
+                      setErrors(prev => ({ ...prev, booking: { ...prev.booking, name: getNameError(bookingForm.name) } }));
+                    }}
                   />
+                  {touched.booking.name && errors.booking.name && (
+                    <span className="error-message">{errors.booking.name}</span>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="booking-phone">Phone</label>
@@ -241,11 +363,24 @@ const Contact = () => {
                     type="tel"
                     id="booking-phone"
                     name="phone"
-                    className="form-control"
+                    className={`form-control ${touched.booking.phone && errors.booking.phone ? 'error' : ''}`}
                     required
                     value={bookingForm.phone}
-                    onChange={(e) => setBookingForm({ ...bookingForm, phone: e.target.value })}
+                    onChange={(e) => {
+                      setBookingForm({ ...bookingForm, phone: e.target.value });
+                      if (touched.booking.phone) {
+                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, phone: getPhoneError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, booking: { ...prev.booking, phone: true } }));
+                      setErrors(prev => ({ ...prev, booking: { ...prev.booking, phone: getPhoneError(bookingForm.phone) } }));
+                    }}
+                    placeholder="10-digit phone number"
                   />
+                  {touched.booking.phone && errors.booking.phone && (
+                    <span className="error-message">{errors.booking.phone}</span>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="booking-service">Event / Room Type</label>
@@ -302,11 +437,32 @@ const Contact = () => {
                   <textarea
                     id="booking-message"
                     name="message"
-                    className="form-control"
+                    className={`form-control ${touched.booking.message && errors.booking.message ? 'error' : ''}`}
                     rows="4"
+                    maxLength={1000}
                     value={bookingForm.message}
-                    onChange={(e) => setBookingForm({ ...bookingForm, message: e.target.value })}
+                    onChange={(e) => {
+                      setBookingForm({ ...bookingForm, message: e.target.value });
+                      if (touched.booking.message && e.target.value) {
+                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, message: getMessageError(e.target.value) } }));
+                      }
+                    }}
+                    onBlur={() => {
+                      setTouched(prev => ({ ...prev, booking: { ...prev.booking, message: true } }));
+                      if (bookingForm.message) {
+                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, message: getMessageError(bookingForm.message) } }));
+                      }
+                    }}
+                    placeholder="Optional: Additional details about your booking"
                   />
+                  {bookingForm.message && (
+                    <div className="form-help">
+                      {bookingForm.message.length}/1000 characters
+                    </div>
+                  )}
+                  {touched.booking.message && errors.booking.message && (
+                    <span className="error-message">{errors.booking.message}</span>
+                  )}
                 </div>
                 {message.booking && (
                   <div className={`form-message ${message.booking.includes('Thank you') ? 'success' : 'info'}`}>

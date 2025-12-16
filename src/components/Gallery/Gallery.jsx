@@ -34,7 +34,13 @@ const Gallery = () => {
         <div className="gallery-grid">
           {filteredItems.map((item) => (
             <div key={item.id} className="gallery-item">
-              <img src={item.image} alt={item.title} loading="lazy" />
+              <img 
+                src={item.image} 
+                alt={item.title} 
+                loading="lazy" 
+                decoding="async"
+                fetchPriority="low"
+              />
               <div className="gallery-overlay">
                 <h4>{item.title}</h4>
                 <p>{item.description}</p>

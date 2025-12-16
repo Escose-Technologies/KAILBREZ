@@ -103,6 +103,25 @@
   background-color: var(--white);
 }
 
+.form-control.error {
+  border-color: #dc3545;
+}
+
+.error-message {
+  display: block;
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 5px;
+}
+
+.form-help {
+  display: block;
+  color: #666;
+  font-size: 0.875rem;
+  margin-top: 5px;
+  text-align: right;
+}
+
 textarea.form-control {
   resize: vertical;
   min-height: 100px;
