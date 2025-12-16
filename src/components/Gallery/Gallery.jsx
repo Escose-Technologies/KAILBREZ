@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { galleryItems, galleryCategories } from '../../data/gallery';
+import OptimizedImage from '../OptimizedImage/OptimizedImage';
 import './Gallery.css';
 
 const Gallery = () => {
@@ -34,7 +35,7 @@ const Gallery = () => {
         <div className="gallery-grid">
           {filteredItems.map((item) => (
             <div key={item.id} className="gallery-item">
-              <img 
+              <OptimizedImage 
                 src={item.image} 
                 alt={item.title} 
                 loading="lazy" 

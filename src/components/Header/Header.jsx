@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { FaBars, FaTimes } from 'react-icons/fa';
+import OptimizedImage from '../OptimizedImage/OptimizedImage';
 import './Header.css';
 
 const Header = () => {
@@ -58,7 +59,14 @@ const Header = () => {
     <header className="header">
       <div className="container nav-container">
         <a href="#home" className="logo" onClick={(e) => { e.preventDefault(); handleNavClick('#home'); }}>
-          <img src="/assets/logo.png" alt="KAILBREZ Logo" loading="eager" fetchPriority="high" width="40" height="40" />
+          <OptimizedImage 
+            src="/assets/logo.png" 
+            alt="KAILBREZ Logo" 
+            loading="eager" 
+            fetchPriority="high" 
+            width="40" 
+            height="40" 
+          />
           <span>KAILBREZ</span>
         </a>
         <button 

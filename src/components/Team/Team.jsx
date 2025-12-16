@@ -1,5 +1,6 @@
 import { FaPhone, FaEnvelope } from 'react-icons/fa';
 import { team } from '../../data/team';
+import OptimizedImage from '../OptimizedImage/OptimizedImage';
 import './Team.css';
 
 const Team = () => {
@@ -43,7 +44,7 @@ const Team = () => {
           <div className="card-grid">
             {team.executives.map((member) => (
               <div key={member.id} className="team-card">
-                <img 
+                <OptimizedImage 
                   src={member.image} 
                   alt={member.name} 
                   className={`team-img ${member.name === 'Ratan Choudhary' ? 'team-img-zoom-out' : ''}`} 

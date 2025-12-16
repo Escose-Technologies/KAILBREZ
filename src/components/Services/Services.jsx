@@ -1,4 +1,5 @@
 import { services } from '../../data/services';
+import OptimizedImage from '../OptimizedImage/OptimizedImage';
 import './Services.css';
 
 const Services = () => {
@@ -22,7 +23,7 @@ const Services = () => {
               <h2>{service.title}</h2>
             </div>
             <div className="card service-card" style={{ textAlign: 'left' }}>
-              <img 
+              <OptimizedImage 
                 src={service.image} 
                 alt={service.title} 
                 className="service-img" 
