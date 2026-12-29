@@ -1,5 +1,5 @@
 /* KailBrez Group service worker — root scope (served from /sw.js) */
-const CACHE = 'kailbrez-v1';
+const CACHE = 'kailbrez-v2-preview-design';
 const CORE = [
   '/',
   '/index.html',
