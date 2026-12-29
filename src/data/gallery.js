@@ -4,7 +4,7 @@ export const galleryItems = [
     image: '/assets/gallery/1.jpg',
     category: 'borewell',
     title: 'Borewell Project',
-    description: 'Deep drilling execution'
+    description: 'Drilling execution on site'
   },
   {
     id: 2,
@@ -17,7 +17,7 @@ export const galleryItems = [
     id: 3,
     image: '/assets/gallery/3.jpg',
     category: 'sanitary',
-    title: 'Luxury Sanitary Ware',
+    title: 'Sanitary Ware',
     description: 'Modern bathroom design'
   },
   {
@@ -32,28 +32,7 @@ export const galleryItems = [
     image: '/assets/gallery/5.jpg',
     category: 'solar',
     title: 'Solar Rooftop',
-    description: 'Sustainable energy solution'
-  },
-  {
-    id: 6,
-    image: '/assets/gallery/6.jpg',
-    category: 'real-estate',
-    title: 'Residential Project',
-    description: 'Modern housing complex'
-  },
-  {
-    id: 7,
-    image: '/assets/gallery/7.jpg',
-    category: 'hospitality',
-    title: 'Luxury Resort',
-    description: 'Premium guest experience'
-  },
-  {
-    id: 8,
-    image: '/assets/gallery/8.jpg',
-    category: 'hospitality',
-    title: 'Marriage Garden',
-    description: 'Spacious event venue'
+    description: 'Clean energy solution'
   }
 ];
 
@@ -63,9 +42,5 @@ export const galleryCategories = [
   { id: 'pumps', label: 'Casing/Pumps' },
   { id: 'sanitary', label: 'Sanitary' },
   { id: 'paints', label: 'Paints' },
-  { id: 'solar', label: 'Solar' },
-  { id: 'real-estate', label: 'Real Estate' },
-  { id: 'hospitality', label: 'Hospitality' }
+  { id: 'solar', label: 'Solar' }
 ];
-
-

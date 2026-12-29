@@ -33,11 +33,9 @@ export const team = {
     {
       id: 5,
       name: 'Vinod Ghosliya',
-      role: 'Sales, Marketing & Hospitality Head',
+      role: 'Sales & Marketing Head',
       image: '/assets/team/vinod.jpg',
       description: 'Spearheading brand growth and delivering exceptional customer experiences.'
     }
   ]
 };
-
-

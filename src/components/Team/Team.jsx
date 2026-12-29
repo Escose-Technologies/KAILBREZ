@@ -14,7 +14,7 @@ const Team = () => {
           <div className="card-grid" style={{ justifyContent: 'center', marginBottom: '4rem', maxWidth: '800px', margin: '0 auto 4rem' }}>
             {team.founders.map((member) => (
               <div key={member.id} className="team-card">
-                <img src={member.image} alt={member.name} className="team-img" loading="lazy" />
+                <img src={member.image} alt={`${member.name}, ${member.role} at KailBrez Group`} className="team-img" loading="lazy" width="600" height="600" />
                 <div className="team-info">
                   <h3>{member.name}</h3>
                   <span className="team-role">{member.role}</span>
@@ -45,7 +45,7 @@ const Team = () => {
               <div key={member.id} className="team-card">
                 <img 
                   src={member.image} 
-                  alt={member.name} 
+                  alt={`${member.name}, ${member.role} at KailBrez Group`} 
                   className={`team-img ${member.name === 'Ratan Choudhary' ? 'team-img-zoom-out' : ''}`} 
                   loading="lazy"
                   decoding="async"

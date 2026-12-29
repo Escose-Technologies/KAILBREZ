@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FaBars, FaTimes } from 'react-icons/fa';
+import { FaBars, FaTimes, FaDownload } from 'react-icons/fa';
 import './Header.css';
 
 const Header = () => {
@@ -12,26 +12,23 @@ const Header = () => {
     { id: 'services', label: 'Services', href: '#services' },
     { id: 'team', label: 'Team', href: '#team' },
     { id: 'gallery', label: 'Gallery', href: '#gallery' },
-    { id: 'testimonials', label: 'Testimonials', href: '#testimonials' },
+    { id: 'faq', label: 'FAQ', href: '#faq' },
     { id: 'contact', label: 'Contact', href: '#contact', isButton: true }
   ];
 
-  const handleScroll = () => {
-    const sections = ['home', 'about', 'services', 'team', 'gallery', 'testimonials', 'contact'];
-    const scrollPosition = window.scrollY + 100;
-
-    for (let i = sections.length - 1; i >= 0; i--) {
-      const section = document.getElementById(sections[i]);
-      if (section && section.offsetTop <= scrollPosition) {
-        setActiveSection(sections[i]);
-        break;
-      }
-    }
-  };
-
   useEffect(() => {
     let ticking = false;
-    
+    const handleScroll = () => {
+      const sections = ['home', 'about', 'services', 'team', 'gallery', 'faq', 'contact'];
+      const scrollPosition = window.scrollY + 120;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const section = document.getElementById(sections[i]);
+        if (section && section.offsetTop <= scrollPosition) {
+          setActiveSection(sections[i]);
+          break;
+        }
+      }
+    };
     const handleScrollThrottled = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
@@ -41,7 +38,6 @@ const Header = () => {
         ticking = true;
       }
     };
-
     window.addEventListener('scroll', handleScrollThrottled, { passive: true });
     return () => window.removeEventListener('scroll', handleScrollThrottled);
   }, []);
@@ -57,12 +53,16 @@ const Header = () => {
   return (
     <header className="header">
       <div className="container nav-container">
-        <a href="#home" className="logo" onClick={(e) => { e.preventDefault(); handleNavClick('#home'); }}>
-          <img src="/assets/logo.png" alt="KAILBREZ Logo" loading="eager" fetchPriority="high" width="40" height="40" />
-          <span>KAILBREZ</span>
+        <a
+          href="#home"
+          className="logo"
+          aria-label="KailBrez Group — Home"
+          onClick={(e) => { e.preventDefault(); handleNavClick('#home'); }}
+        >
+          <img src="/assets/logo.png" alt="KailBrez Group logo" loading="eager" fetchPriority="high" width="907" height="210" />
         </a>
-        <button 
-          className="mobile-menu-btn" 
+        <button
+          className="mobile-menu-btn"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Toggle menu"
           aria-expanded={isMenuOpen}
@@ -75,7 +75,7 @@ const Header = () => {
             <a
               key={link.id}
               href={link.href}
-              className={activeSection === link.id ? 'active' : ''}
+              className={`${link.isButton ? 'nav-cta' : ''} ${activeSection === link.id ? 'active' : ''}`.trim()}
               aria-current={activeSection === link.id ? 'page' : undefined}
               onClick={(e) => {
                 e.preventDefault();
@@ -85,6 +85,16 @@ const Header = () => {
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            className="nav-install"
+            onClick={() => {
+              setIsMenuOpen(false);
+              window.dispatchEvent(new CustomEvent('kailbrez-install'));
+            }}
+          >
+            <FaDownload aria-hidden="true" /> Install App
+          </button>
         </nav>
       </div>
     </header>
@@ -92,5 +102,3 @@ const Header = () => {
 };
 
 export default Header;
-
-

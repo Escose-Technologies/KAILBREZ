@@ -1,11 +1,10 @@
-import { 
-  FaWater, 
-  FaTools, 
-  FaSink, 
-  FaPaintRoller, 
-  FaSolarPanel, 
-  FaBuilding, 
-  FaHotel 
+import {
+  FaWater,
+  FaTools,
+  FaSink,
+  FaPaintRoller,
+  FaSolarPanel,
+  FaArrowRight
 } from 'react-icons/fa';
 import { industries } from '../../data/industries';
 import './Industries.css';
@@ -15,37 +14,44 @@ const iconMap = {
   faTools: FaTools,
   faSink: FaSink,
   faPaintRoller: FaPaintRoller,
-  faSolarPanel: FaSolarPanel,
-  faBuilding: FaBuilding,
-  faHotel: FaHotel
+  faSolarPanel: FaSolarPanel
 };
 
 const Industries = () => {
-  const scrollToServices = () => {
-    const element = document.getElementById('services');
+  const scrollToService = (slug) => {
+    const element = document.getElementById(slug) || document.getElementById('services');
     if (element) {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
   return (
-    <section>
+    <section id="industries">
       <div className="container">
         <div className="section-title">
           <h2>Our Industries</h2>
-          <p>Diverse expertise powering growth and development.</p>
+          <p>Five industries, one promise — quality material, honest guidance and dependable service.</p>
         </div>
-        <div className="card-grid">
+        <div className="card-grid industries-grid">
           {industries.map((industry) => {
             const IconComponent = iconMap[industry.icon];
             return (
-              <div key={industry.id} className="card" onClick={scrollToServices} style={{ cursor: 'pointer' }}>
-                <div className="card-icon">
-                  <IconComponent />
-                </div>
+              <button
+                type="button"
+                key={industry.id}
+                className="card industry-card"
+                onClick={() => scrollToService(industry.slug)}
+                aria-label={`View ${industry.title}`}
+              >
+                <span className="card-icon">
+                  <IconComponent aria-hidden="true" />
+                </span>
                 <h3>{industry.title}</h3>
                 <p>{industry.description}</p>
-              </div>
+                <span className="industry-link">
+                  View details <FaArrowRight aria-hidden="true" />
+                </span>
+              </button>
             );
           })}
         </div>
@@ -55,5 +61,3 @@ const Industries = () => {
 };
 
 export default Industries;
-
-

@@ -1,46 +1,37 @@
 export const industries = [
   {
     id: 1,
+    slug: 'borewell',
     icon: 'faWater',
-    title: 'Borewell Drilling & Harvesting',
-    description: 'Advanced drilling solutions and sustainable rainwater harvesting systems.'
+    title: 'Borewell Drilling',
+    description: 'Borewell drilling with our own dola, DTH and rotary machines, matched to your ground conditions.'
   },
   {
     id: 2,
+    slug: 'pumps',
     icon: 'faTools',
-    title: 'Casing Pipes & Submersible Pump Solutions',
-    description: 'High-quality pipes and efficient pumping systems for all needs.'
+    title: 'Casing Pipes & Pumps',
+    description: 'Casing pipes, column pipes and energy-efficient submersible pumps for farms and homes.'
   },
   {
     id: 3,
+    slug: 'sanitary',
     icon: 'faSink',
     title: 'Sanitary, Electrical & Hardware',
-    description: 'Complete range of premium sanitary ware, electrical fittings, and hardware.'
+    description: 'Complete range of sanitary ware, electrical fittings and hardware under one roof.'
   },
   {
     id: 4,
+    slug: 'paints',
     icon: 'faPaintRoller',
     title: 'Paints & Coatings',
-    description: 'Vibrant, durable paints and protective coatings for every surface.'
+    description: 'Durable interior and exterior paints and protective coatings for every surface.'
   },
   {
     id: 5,
+    slug: 'solar',
     icon: 'faSolarPanel',
     title: 'Solar Energy Systems',
-    description: 'Sustainable solar power solutions for residential and commercial use.'
-  },
-  {
-    id: 6,
-    icon: 'faBuilding',
-    title: 'Real Estate',
-    description: 'Premium properties and land development projects.'
-  },
-  {
-    id: 7,
-    icon: 'faHotel',
-    title: 'Hospitality',
-    description: 'Hotels, resorts, and marriage gardens offering luxury and comfort.'
+    description: 'Rooftop solar, solar pumps and clean-energy systems for homes, farms and business.'
   }
 ];
-
-

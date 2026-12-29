@@ -5,8 +5,12 @@
 
 /* Button Styles */
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 14px 28px;
+  min-height: 48px;
   border-radius: var(--radius);
   font-weight: 700;
   text-align: center;
@@ -14,44 +18,58 @@
   transition: var(--transition);
   border: none;
   font-size: 1rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  letter-spacing: 0.4px;
   text-decoration: none;
+  font-family: var(--font-heading);
 }
 
 .btn-primary {
-  background-color: var(--primary-green);
+  background: var(--brand-gradient-strong);
   color: var(--white);
+  box-shadow: 0 8px 22px rgba(11, 111, 184, 0.28);
 }
 
 .btn-primary:hover {
-  background-color: #258540;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(46, 164, 79, 0.4);
+  box-shadow: 0 12px 28px rgba(11, 111, 184, 0.36);
 }
 
 .btn-secondary {
-  background-color: var(--primary-blue);
+  background: linear-gradient(120deg, #0b6fb8, #063a5e);
   color: var(--white);
-  background: linear-gradient(135deg, var(--primary-blue), #1873cc);
-  box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+  box-shadow: 0 8px 22px rgba(6, 58, 94, 0.28);
 }
 
 .btn-secondary:hover {
-  background-color: #1873cc;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+}
+
+.btn-whatsapp {
+  background: #14804a;
+  color: var(--white);
+  box-shadow: 0 8px 22px rgba(31, 170, 85, 0.30);
+}
+
+.btn-whatsapp:hover {
+  background: #0f6b3d;
+  transform: translateY(-2px);
 }
 
 .btn-outline {
-  border: 2px solid var(--white);
+  border: 2px solid rgba(255, 255, 255, 0.85);
   color: var(--white);
   background: transparent;
 }
 
 .btn-outline:hover {
   background-color: var(--white);
-  color: var(--dark-gray);
+  color: var(--navy-2);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
 }
 
 /* Section Styles */
@@ -66,19 +84,29 @@ section {
 
 .section-title h2 {
   font-size: 2.5rem;
-  color: var(--dark-gray);
+  color: var(--ink);
+}
+
+.section-title h2::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 4px;
+  background: var(--brand-gradient);
 }
 
 .section-title p {
-  color: #666;
-  max-width: 600px;
-  margin: 0 auto;
+  color: var(--muted);
+  max-width: 640px;
+  margin: 1rem auto 0;
 }
 
 /* Card Styles */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 2rem;
 }
 
@@ -86,6 +114,7 @@ section {
   background: var(--white);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  border: 1px solid rgba(11, 111, 184, 0.08);
   overflow: hidden;
   transition: var(--transition);
   padding: 2rem;
@@ -94,26 +123,74 @@ section {
 
 .card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg);
 }
 
 .card-icon {
-  font-size: 2.5rem;
-  color: var(--primary-green);
-  margin-bottom: 1rem;
-  }
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 1.1rem;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  color: var(--white);
+  background: var(--brand-gradient);
+  box-shadow: 0 10px 24px rgba(27, 143, 214, 0.30);
+}
 
-/* Responsive */
+/* Mobile Call / WhatsApp action bar */
+.mobile-action-bar {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .section-title h2 {
-    font-size: 2rem;
+    font-size: 1.9rem;
   }
 
   section {
-    padding: 60px 0;
-}
+    padding: 56px 0;
+  }
 
   .card-grid {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .mobile-action-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    height: 64px;
+    box-shadow: 0 -6px 20px rgba(3, 34, 56, 0.22);
+  }
+
+  .mobile-action-bar a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--white);
+  }
+
+  .mobile-action-bar .action-call {
+    background: linear-gradient(120deg, #0b6fb8, #063a5e);
+  }
+
+  .mobile-action-bar .action-whatsapp {
+    background: #14804a;
   }
 }

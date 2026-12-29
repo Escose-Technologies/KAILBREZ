@@ -36,13 +36,15 @@ const Gallery = () => {
             <div key={item.id} className="gallery-item">
               <img 
                 src={item.image} 
-                alt={item.title} 
+                alt={`${item.title} — ${item.description}`} 
                 loading="lazy" 
                 decoding="async"
                 fetchPriority="low"
+                width="800"
+                height="600"
               />
               <div className="gallery-overlay">
-                <h4>{item.title}</h4>
+                <h3>{item.title}</h3>
                 <p>{item.description}</p>
               </div>
             </div>

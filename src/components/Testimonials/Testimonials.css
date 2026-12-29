@@ -35,7 +35,7 @@
 .client-avatar {
   width: 50px;
   height: 50px;
-  background: var(--primary-green);
+  background: var(--brand-gradient);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -46,7 +46,7 @@
   flex-shrink: 0;
 }
 
-.client-name h4 {
+.client-name h3 {
   margin: 0;
   font-size: 1.1rem;
   color: var(--dark-gray);

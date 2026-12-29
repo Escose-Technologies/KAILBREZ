@@ -154,6 +154,6 @@ kailbrez-react/
 
 ## Contact
 
-- Website: [www.kailbrez.com](https://www.kailbrez.com)
+- Website: [www.kailbrezgroup.com](https://www.kailbrezgroup.com)
 - Email: info@kailbrez.com
 - Phone: +91 8740867051

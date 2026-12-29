@@ -16,7 +16,7 @@ const Testimonials = () => {
               <div className="client-info">
                 <div className="client-avatar">{testimonial.initial}</div>
                 <div className="client-name">
-                  <h4>{testimonial.clientName}</h4>
+                  <h3>{testimonial.clientName}</h3>
                   <span>{testimonial.clientLocation}</span>
                 </div>
               </div>

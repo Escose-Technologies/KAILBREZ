@@ -55,7 +55,9 @@
 }
 
 .team-contact a:hover {
-  background: var(--primary-blue);
+  background: var(--brand-gradient);
   color: #fff;
 }
 
+
+.team-contact a { width: 44px; height: 44px; }

@@ -1,486 +1,257 @@
 import { useState, useEffect } from 'react';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaWhatsapp } from 'react-icons/fa';
+import { FaMapMarkerAlt, FaPhone, FaEnvelope, FaWhatsapp, FaClock, FaDirections } from 'react-icons/fa';
 import { sendEmail, sendEmailFallback } from '../../utils/emailService';
 import { getEmailError, getPhoneError, getNameError, getMessageError } from '../../utils/validation';
 import './Contact.css';
 
+const SERVICE_LABELS = {
+  General: 'General Inquiry',
+  Borewell: 'Borewell Drilling',
+  Pumps: 'Casing Pipes & Pumps',
+  Sanitary: 'Sanitary, Electrical & Hardware',
+  Paints: 'Paints & Coatings',
+  Solar: 'Solar Energy'
+};
+
 const Contact = () => {
-  const [generalForm, setGeneralForm] = useState({
+  const [form, setForm] = useState({
     name: '',
     email: '',
     phone: '',
     service: 'General',
     message: ''
   });
-  const [bookingForm, setBookingForm] = useState({
-    name: '',
-    phone: '',
-    service: 'Hotel Stay',
-    date: '',
-    guests: '',
-    budget: '',
-    message: ''
-  });
-  const [loading, setLoading] = useState({ general: false, booking: false });
-  const [message, setMessage] = useState({ general: '', booking: '' });
-  const [errors, setErrors] = useState({
-    general: { name: '', email: '', phone: '', message: '' },
-    booking: { name: '', phone: '', message: '' }
-  });
-  const [touched, setTouched] = useState({
-    general: { name: false, email: false, phone: false, message: false },
-    booking: { name: false, phone: false, message: false }
-  });
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState('');
+  const [errors, setErrors] = useState({ name: '', email: '', phone: '', message: '' });
+  const [touched, setTouched] = useState({ name: false, email: false, phone: false, message: false });
 
   useEffect(() => {
-    // Pre-select service from sessionStorage if available
-    const selectedService = sessionStorage.getItem('selectedService');
-    if (selectedService) {
-      setGeneralForm(prev => ({ ...prev, service: selectedService }));
-      sessionStorage.removeItem('selectedService');
-    }
+    const applyService = (service) => {
+      if (service && SERVICE_LABELS[service]) {
+        setForm((prev) => ({ ...prev, service }));
+      }
+    };
+    applyService(sessionStorage.getItem('selectedService'));
+    sessionStorage.removeItem('selectedService');
+    const onService = (event) => applyService(event.detail);
+    window.addEventListener('kailbrez-service', onService);
+    return () => window.removeEventListener('kailbrez-service', onService);
   }, []);
 
-  const validateGeneralForm = () => {
+  const fieldError = (field, value) => {
+    if (field === 'name') return getNameError(value);
+    if (field === 'email') return getEmailError(value);
+    if (field === 'phone') return getPhoneError(value);
+    if (field === 'message') return getMessageError(value);
+    return '';
+  };
+
+  const updateField = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (touched[field]) {
+      setErrors((prev) => ({ ...prev, [field]: fieldError(field, value) }));
+    }
+  };
+
+  const blurField = (field) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    setErrors((prev) => ({ ...prev, [field]: fieldError(field, form[field]) }));
+  };
+
+  const validate = () => {
     const newErrors = {
-      name: getNameError(generalForm.name),
-      email: getEmailError(generalForm.email),
-      phone: getPhoneError(generalForm.phone),
-      message: getMessageError(generalForm.message)
+      name: getNameError(form.name),
+      email: getEmailError(form.email),
+      phone: getPhoneError(form.phone),
+      message: getMessageError(form.message)
     };
-    setErrors(prev => ({ ...prev, general: newErrors }));
-    return !Object.values(newErrors).some(error => error !== '');
+    setErrors(newErrors);
+    setTouched({ name: true, email: true, phone: true, message: true });
+    return !Object.values(newErrors).some((error) => error !== '');
   };
 
-  const handleGeneralSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // Mark all fields as touched
-    setTouched(prev => ({
-      ...prev,
-      general: { name: true, email: true, phone: true, message: true }
-    }));
-
-    if (!validateGeneralForm()) {
-      return;
-    }
-
-    setLoading({ ...loading, general: true });
-    setMessage({ ...message, general: '' });
-
+    if (!validate()) return;
+    setLoading(true);
+    setStatus('');
     try {
-      const result = await sendEmail(generalForm, 'general');
+      const result = await sendEmail(form, 'general');
       if (result.success) {
-        setMessage({ ...message, general: 'Thank you! Your inquiry has been sent successfully.' });
-        setGeneralForm({ name: '', email: '', phone: '', service: 'General', message: '' });
-        setErrors(prev => ({ ...prev, general: { name: '', email: '', phone: '', message: '' } }));
-        setTouched(prev => ({ ...prev, general: { name: false, email: false, phone: false, message: false } }));
+        setStatus('Thank you! Your enquiry has been sent successfully.');
+        setForm({ name: '', email: '', phone: '', service: 'General', message: '' });
+        setErrors({ name: '', email: '', phone: '', message: '' });
+        setTouched({ name: false, email: false, phone: false, message: false });
       } else {
-        // Fallback to mailto
-        sendEmailFallback(generalForm, 'general');
-        setMessage({ ...message, general: 'Opening your email client...' });
+        sendEmailFallback(form, 'general');
+        setStatus('Opening your email client...');
       }
-    } catch (error) {
-      sendEmailFallback(generalForm, 'general');
-      setMessage({ ...message, general: 'Opening your email client...' });
+    } catch {
+      sendEmailFallback(form, 'general');
+      setStatus('Opening your email client...');
     } finally {
-      setLoading({ ...loading, general: false });
+      setLoading(false);
     }
   };
 
-  const validateBookingForm = () => {
-    const newErrors = {
-      name: getNameError(bookingForm.name),
-      phone: getPhoneError(bookingForm.phone),
-      message: bookingForm.message ? getMessageError(bookingForm.message) : ''
-    };
-    setErrors(prev => ({ ...prev, booking: newErrors }));
-    return !Object.values(newErrors).some(error => error !== '');
+  const sendOnWhatsApp = () => {
+    if (!validate()) return;
+    const text = [
+      'Namaste, KailBrez Group enquiry',
+      `Name: ${form.name}`,
+      `Phone: ${form.phone}`,
+      `Service: ${SERVICE_LABELS[form.service] || form.service}`,
+      `Message: ${form.message}`
+    ].join('\n');
+    window.open(`https://wa.me/918740867051?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const handleBookingSubmit = async (e) => {
-    e.preventDefault();
-    
-    // Mark all fields as touched
-    setTouched(prev => ({
-      ...prev,
-      booking: { name: true, phone: true, message: true }
-    }));
-
-    if (!validateBookingForm()) {
-      return;
-    }
-
-    setLoading({ ...loading, booking: true });
-    setMessage({ ...message, booking: '' });
-
-    try {
-      const result = await sendEmail(bookingForm, 'booking');
-      if (result.success) {
-        setMessage({ ...message, booking: 'Thank you! Your booking request has been sent successfully.' });
-        setBookingForm({ name: '', phone: '', service: 'Hotel Stay', date: '', guests: '', budget: '', message: '' });
-        setErrors(prev => ({ ...prev, booking: { name: '', phone: '', message: '' } }));
-        setTouched(prev => ({ ...prev, booking: { name: false, phone: false, message: false } }));
-      } else {
-        sendEmailFallback(bookingForm, 'booking');
-        setMessage({ ...message, booking: 'Opening your email client...' });
-      }
-    } catch (error) {
-      sendEmailFallback(bookingForm, 'booking');
-      setMessage({ ...message, booking: 'Opening your email client...' });
-    } finally {
-      setLoading({ ...loading, booking: false });
-    }
-  };
+  const renderField = (field, label, inputProps) => (
+    <div className="form-group">
+      <label htmlFor={`enquiry-${field}`}>{label}</label>
+      <input
+        id={`enquiry-${field}`}
+        name={field}
+        className={`form-control ${touched[field] && errors[field] ? 'error' : ''}`}
+        value={form[field]}
+        onChange={(e) => updateField(field, e.target.value)}
+        onBlur={() => blurField(field)}
+        {...inputProps}
+      />
+      {touched[field] && errors[field] && (
+        <span className="error-message">{errors[field]}</span>
+      )}
+    </div>
+  );
 
   return (
     <section id="contact">
-      {/* Contact Info & Map */}
-      <section>
-        <div className="container">
-          <div className="contact-grid">
-            <div>
-              <div className="section-title" style={{ textAlign: 'left' }}>
-                <h2>Get in Touch</h2>
+      <div className="container">
+        <div className="section-title">
+          <h2>Get in Touch</h2>
+          <p>Call, WhatsApp or send an enquiry — we reply during working hours.</p>
+        </div>
+        <div className="contact-grid">
+          <div>
+            <div className="contact-info-item">
+              <div className="contact-icon"><FaMapMarkerAlt aria-hidden="true" /></div>
+              <div>
+                <h3>Visit Us</h3>
+                <p>Niwaru Road, Lalchandpura,<br />Jaipur, Rajasthan 302012</p>
+                <a
+                  className="directions-link"
+                  href="https://www.google.com/maps/dir/?api=1&destination=26.981472,75.686177"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <FaDirections aria-hidden="true" /> Get Directions
+                </a>
               </div>
-              <div className="contact-info-item">
-                <div className="contact-icon"><FaMapMarkerAlt /></div>
-                <div>
-                  <h4>Visit Us</h4>
-                  <p>Niwaru Road, Lalchandpura,<br />Jaipur, Rajasthan</p>
-                </div>
+            </div>
+            <div className="contact-info-item">
+              <div className="contact-icon"><FaPhone aria-hidden="true" /></div>
+              <div>
+                <h3>Call Us</h3>
+                <p><a href="tel:+918740867051">+91 8740867051</a></p>
               </div>
-              <div className="contact-info-item">
-                <div className="contact-icon"><FaPhone /></div>
-                <div>
-                  <h4>Call Us</h4>
-                  <p><a href="tel:+918740867051">+91 8740867051</a></p>
-                </div>
+            </div>
+            <div className="contact-info-item">
+              <div className="contact-icon"><FaWhatsapp aria-hidden="true" /></div>
+              <div>
+                <h3>WhatsApp</h3>
+                <p>
+                  <a href="https://wa.me/918740867051" target="_blank" rel="noopener noreferrer">
+                    Chat on WhatsApp
+                  </a>
+                </p>
               </div>
-              <div className="contact-info-item">
-                <div className="contact-icon"><FaEnvelope /></div>
-                <div>
-                  <h4>Email Us</h4>
-                  <p><a href="mailto:info@kailbrez.com">info@kailbrez.com</a></p>
-                </div>
+            </div>
+            <div className="contact-info-item">
+              <div className="contact-icon"><FaEnvelope aria-hidden="true" /></div>
+              <div>
+                <h3>Email Us</h3>
+                <p><a href="mailto:info@kailbrez.com">info@kailbrez.com</a></p>
               </div>
-              <div className="contact-info-item">
-                <div className="contact-icon"><FaWhatsapp /></div>
-                <div>
-                  <h4>WhatsApp</h4>
-                  <p><a href="https://wa.me/918740867051" target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a></p>
-                </div>
+            </div>
+            <div className="contact-info-item">
+              <div className="contact-icon"><FaClock aria-hidden="true" /></div>
+              <div>
+                <h3>Opening Hours</h3>
+                <p>Open daily: 8:00 AM – 8:30 PM</p>
               </div>
             </div>
             <div className="map-container">
               <iframe
-                src="https://www.google.com/maps?q=26.9814790,75.6861854&amp;hl=es;z=14&amp;output=embed"
+                src="https://www.google.com/maps?q=26.981472,75.686177&hl=en&z=15&output=embed"
                 width="100%"
-                height="400"
+                height="320"
                 style={{ border: 0 }}
                 allowFullScreen=""
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title="KAILBREZ Location"
+                title="KailBrez Group location map"
               />
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Forms */}
-      <section className="bg-light">
-        <div className="container">
-          <div className="contact-grid">
-            {/* General Inquiry Form */}
-            <div className="card">
-              <h3>General Inquiry</h3>
-              <p className="mb-2">For services, products, and general questions.</p>
-              <form onSubmit={handleGeneralSubmit}>
-                <div className="form-group">
-                  <label htmlFor="general-name">Name</label>
-                  <input
-                    type="text"
-                    id="general-name"
-                    name="name"
-                    className={`form-control ${touched.general.name && errors.general.name ? 'error' : ''}`}
-                    required
-                    value={generalForm.name}
-                    onChange={(e) => {
-                      setGeneralForm({ ...generalForm, name: e.target.value });
-                      if (touched.general.name) {
-                        setErrors(prev => ({ ...prev, general: { ...prev.general, name: getNameError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, general: { ...prev.general, name: true } }));
-                      setErrors(prev => ({ ...prev, general: { ...prev.general, name: getNameError(generalForm.name) } }));
-                    }}
-                  />
-                  {touched.general.name && errors.general.name && (
-                    <span className="error-message">{errors.general.name}</span>
-                  )}
-                </div>
-                <div className="form-group">
-                  <label htmlFor="general-email">Email</label>
-                  <input
-                    type="email"
-                    id="general-email"
-                    name="email"
-                    className={`form-control ${touched.general.email && errors.general.email ? 'error' : ''}`}
-                    required
-                    value={generalForm.email}
-                    onChange={(e) => {
-                      setGeneralForm({ ...generalForm, email: e.target.value });
-                      if (touched.general.email) {
-                        setErrors(prev => ({ ...prev, general: { ...prev.general, email: getEmailError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, general: { ...prev.general, email: true } }));
-                      setErrors(prev => ({ ...prev, general: { ...prev.general, email: getEmailError(generalForm.email) } }));
-                    }}
-                  />
-                  {touched.general.email && errors.general.email && (
-                    <span className="error-message">{errors.general.email}</span>
-                  )}
-                </div>
-                <div className="form-group">
-                  <label htmlFor="general-phone">Phone</label>
-                  <input
-                    type="tel"
-                    id="general-phone"
-                    name="phone"
-                    className={`form-control ${touched.general.phone && errors.general.phone ? 'error' : ''}`}
-                    required
-                    value={generalForm.phone}
-                    onChange={(e) => {
-                      setGeneralForm({ ...generalForm, phone: e.target.value });
-                      if (touched.general.phone) {
-                        setErrors(prev => ({ ...prev, general: { ...prev.general, phone: getPhoneError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, general: { ...prev.general, phone: true } }));
-                      setErrors(prev => ({ ...prev, general: { ...prev.general, phone: getPhoneError(generalForm.phone) } }));
-                    }}
-                    placeholder="10-digit phone number"
-                  />
-                  {touched.general.phone && errors.general.phone && (
-                    <span className="error-message">{errors.general.phone}</span>
-                  )}
-                </div>
-                <div className="form-group">
-                  <label htmlFor="general-service">Select Service</label>
-                  <select
-                    id="general-service"
-                    name="service"
-                    className="form-control"
-                    value={generalForm.service}
-                    onChange={(e) => setGeneralForm({ ...generalForm, service: e.target.value })}
-                  >
-                    <option value="General">General Inquiry</option>
-                    <option value="Borewell">Borewell Drilling</option>
-                    <option value="Pumps">Casing Pipes & Pumps</option>
-                    <option value="Sanitary">Sanitary & Hardware</option>
-                    <option value="Paints">Paints & Coatings</option>
-                    <option value="Solar">Solar Energy</option>
-                    <option value="RealEstate">Real Estate</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="general-message">Message</label>
-                  <textarea
-                    id="general-message"
-                    name="message"
-                    className={`form-control ${touched.general.message && errors.general.message ? 'error' : ''}`}
-                    required
-                    rows="4"
-                    maxLength={1000}
-                    value={generalForm.message}
-                    onChange={(e) => {
-                      setGeneralForm({ ...generalForm, message: e.target.value });
-                      if (touched.general.message) {
-                        setErrors(prev => ({ ...prev, general: { ...prev.general, message: getMessageError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, general: { ...prev.general, message: true } }));
-                      setErrors(prev => ({ ...prev, general: { ...prev.general, message: getMessageError(generalForm.message) } }));
-                    }}
-                    placeholder="Please provide details about your inquiry (10-1000 characters)"
-                  />
-                  <div className="form-help">
-                    {generalForm.message.length}/1000 characters
-                  </div>
-                  {touched.general.message && errors.general.message && (
-                    <span className="error-message">{errors.general.message}</span>
-                  )}
-                </div>
-                {message.general && (
-                  <div className={`form-message ${message.general.includes('Thank you') ? 'success' : 'info'}`}>
-                    {message.general}
-                  </div>
+          <div className="card enquiry-card">
+            <h3>Send an Enquiry</h3>
+            <p className="mb-2">For borewell, material, solar and general questions.</p>
+            <form onSubmit={handleSubmit} noValidate>
+              {renderField('name', 'Name', { type: 'text', required: true, autoComplete: 'name', placeholder: 'Your name' })}
+              {renderField('email', 'Email', { type: 'email', required: true, autoComplete: 'email', placeholder: 'you@example.com' })}
+              {renderField('phone', 'Phone', { type: 'tel', required: true, autoComplete: 'tel', placeholder: '10-digit phone number' })}
+              <div className="form-group">
+                <label htmlFor="enquiry-service">Select Service</label>
+                <select
+                  id="enquiry-service"
+                  name="service"
+                  className="form-control"
+                  value={form.service}
+                  onChange={(e) => setForm({ ...form, service: e.target.value })}
+                >
+                  {Object.entries(SERVICE_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="enquiry-message">Message</label>
+                <textarea
+                  id="enquiry-message"
+                  name="message"
+                  className={`form-control ${touched.message && errors.message ? 'error' : ''}`}
+                  required
+                  rows="4"
+                  maxLength={1000}
+                  value={form.message}
+                  onChange={(e) => updateField('message', e.target.value)}
+                  onBlur={() => blurField('message')}
+                  placeholder="Your village/area and requirement (10-1000 characters)"
+                />
+                <div className="form-help">{form.message.length}/1000 characters</div>
+                {touched.message && errors.message && (
+                  <span className="error-message">{errors.message}</span>
                 )}
-                <button type="submit" className="btn btn-primary" disabled={loading.general}>
-                  {loading.general ? 'Sending...' : 'Submit Inquiry'}
-                </button>
-              </form>
-            </div>
-
-            {/* Hospitality Booking Form */}
-            <div className="card">
-              <h3>Hospitality Booking</h3>
-              <p className="mb-2">Book hotels, resorts, or marriage gardens.</p>
-              <form onSubmit={handleBookingSubmit}>
-                <div className="form-group">
-                  <label htmlFor="booking-name">Name</label>
-                  <input
-                    type="text"
-                    id="booking-name"
-                    name="name"
-                    className={`form-control ${touched.booking.name && errors.booking.name ? 'error' : ''}`}
-                    required
-                    value={bookingForm.name}
-                    onChange={(e) => {
-                      setBookingForm({ ...bookingForm, name: e.target.value });
-                      if (touched.booking.name) {
-                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, name: getNameError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, booking: { ...prev.booking, name: true } }));
-                      setErrors(prev => ({ ...prev, booking: { ...prev.booking, name: getNameError(bookingForm.name) } }));
-                    }}
-                  />
-                  {touched.booking.name && errors.booking.name && (
-                    <span className="error-message">{errors.booking.name}</span>
-                  )}
+              </div>
+              {status && (
+                <div className={`form-message ${status.includes('Thank you') ? 'success' : 'info'}`} role="status">
+                  {status}
                 </div>
-                <div className="form-group">
-                  <label htmlFor="booking-phone">Phone</label>
-                  <input
-                    type="tel"
-                    id="booking-phone"
-                    name="phone"
-                    className={`form-control ${touched.booking.phone && errors.booking.phone ? 'error' : ''}`}
-                    required
-                    value={bookingForm.phone}
-                    onChange={(e) => {
-                      setBookingForm({ ...bookingForm, phone: e.target.value });
-                      if (touched.booking.phone) {
-                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, phone: getPhoneError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, booking: { ...prev.booking, phone: true } }));
-                      setErrors(prev => ({ ...prev, booking: { ...prev.booking, phone: getPhoneError(bookingForm.phone) } }));
-                    }}
-                    placeholder="10-digit phone number"
-                  />
-                  {touched.booking.phone && errors.booking.phone && (
-                    <span className="error-message">{errors.booking.phone}</span>
-                  )}
-                </div>
-                <div className="form-group">
-                  <label htmlFor="booking-service">Event / Room Type</label>
-                  <select
-                    id="booking-service"
-                    name="service"
-                    className="form-control"
-                    value={bookingForm.service}
-                    onChange={(e) => setBookingForm({ ...bookingForm, service: e.target.value })}
-                  >
-                    <option value="Hotel Stay">Hotel Stay</option>
-                    <option value="Resort Booking">Resort Booking</option>
-                    <option value="Marriage Garden">Marriage Garden</option>
-                    <option value="Banquet Hall">Banquet Hall</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="booking-date">Date(s)</label>
-                  <input
-                    type="date"
-                    id="booking-date"
-                    name="date"
-                    className="form-control"
-                    value={bookingForm.date}
-                    onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="booking-guests">Number of Guests</label>
-                  <input
-                    type="number"
-                    id="booking-guests"
-                    name="guests"
-                    className="form-control"
-                    min="1"
-                    value={bookingForm.guests}
-                    onChange={(e) => setBookingForm({ ...bookingForm, guests: e.target.value })}
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="booking-budget">Budget (Approx)</label>
-                  <input
-                    type="number"
-                    id="booking-budget"
-                    name="budget"
-                    className="form-control"
-                    placeholder="In INR"
-                    value={bookingForm.budget}
-                    onChange={(e) => setBookingForm({ ...bookingForm, budget: e.target.value })}
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="booking-message">Additional Details</label>
-                  <textarea
-                    id="booking-message"
-                    name="message"
-                    className={`form-control ${touched.booking.message && errors.booking.message ? 'error' : ''}`}
-                    rows="4"
-                    maxLength={1000}
-                    value={bookingForm.message}
-                    onChange={(e) => {
-                      setBookingForm({ ...bookingForm, message: e.target.value });
-                      if (touched.booking.message && e.target.value) {
-                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, message: getMessageError(e.target.value) } }));
-                      }
-                    }}
-                    onBlur={() => {
-                      setTouched(prev => ({ ...prev, booking: { ...prev.booking, message: true } }));
-                      if (bookingForm.message) {
-                        setErrors(prev => ({ ...prev, booking: { ...prev.booking, message: getMessageError(bookingForm.message) } }));
-                      }
-                    }}
-                    placeholder="Optional: Additional details about your booking"
-                  />
-                  {bookingForm.message && (
-                    <div className="form-help">
-                      {bookingForm.message.length}/1000 characters
-                    </div>
-                  )}
-                  {touched.booking.message && errors.booking.message && (
-                    <span className="error-message">{errors.booking.message}</span>
-                  )}
-                </div>
-                {message.booking && (
-                  <div className={`form-message ${message.booking.includes('Thank you') ? 'success' : 'info'}`}>
-                    {message.booking}
-                  </div>
-                )}
-                <button type="submit" className="btn btn-secondary" disabled={loading.booking}>
-                  {loading.booking ? 'Sending...' : 'Request Booking'}
-                </button>
-              </form>
-            </div>
+              )}
+              <button type="submit" className="btn btn-primary enquiry-submit" disabled={loading}>
+                {loading ? 'Sending...' : 'Submit Enquiry'}
+              </button>
+              <button type="button" className="btn btn-whatsapp enquiry-submit" onClick={sendOnWhatsApp}>
+                <FaWhatsapp aria-hidden="true" /> Send on WhatsApp
+              </button>
+            </form>
           </div>
         </div>
-      </section>
+      </div>
     </section>
   );
 };
 
 export default Contact;
-
-
