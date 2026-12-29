@@ -48,7 +48,7 @@ section{scroll-margin-top:92px}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;background:radial-gradient(1100px 620px at 82% -10%,#0a5a8a 0%,transparent 60%),radial-gradient(800px 520px at -10% 110%,#1d5c2e 0%,transparent 55%),linear-gradient(160deg,#032238,#063a5e 58%,#0a3d33);color:#fff;overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:url(/assets/skyline.jpg) center 30%/cover;opacity:.30;mask-image:linear-gradient(180deg,#000 55%,transparent 98%);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%)}
+.hero-bg{position:absolute;inset:0;background:url(/assets/skyline.webp) center 30%/cover;opacity:.30;mask-image:linear-gradient(180deg,#000 55%,transparent 98%);-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%)}
 #scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero-in{position:relative;z-index:2;padding:158px 0 74px;display:grid;grid-template-columns:1.08fr .92fr;gap:30px;align-items:center;min-height:100svh}
 .badge{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 16px;font-size:.82rem;font-weight:700;letter-spacing:.06em;color:#d8f3c8}
@@ -233,7 +233,7 @@ footer h4{color:#fff;margin-bottom:16px;font-size:1rem}
 footer a{display:block;padding:6px 0;font-weight:600}
 footer a:hover{color:#b5e48c}
 .foot-bottom{border-top:1px solid rgba(255,255,255,.09);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.88rem;font-weight:600}
-.wa-float{position:fixed;right:20px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:55;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 16px 34px -10px rgba(37,211,102,.75);transition:transform .2s}
+.wa-float{position:fixed;right:20px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:55;width:60px;height:60px;border-radius:50%;background:#0e7a3e;display:grid;place-items:center;box-shadow:0 16px 34px -10px rgba(37,211,102,.75);transition:transform .2s}
 .wa-float:hover{transform:scale(1.08)}
 .call-bar{display:none}
 
@@ -295,7 +295,7 @@ footer a:hover{color:#b5e48c}
   .call-bar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(3,34,56,.95);backdrop-filter:blur(14px);padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:11px}
   .call-bar a{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:14px;font-weight:800;color:#fff;min-height:52px}
   .call-bar .call{background:var(--grad)}
-  .call-bar .wa{background:#25d366}
+  .call-bar .wa{background:#0e7a3e}
   body{padding-bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .scroll-hint{display:none}
 }
@@ -311,10 +311,54 @@ footer a:hover{color:#b5e48c}
 .form-card .btn-email{background:#eef6f1;color:var(--deep);border:1.5px solid var(--line);margin-top:12px}
 .form-card .btn-email:hover{border-color:#a9d98f}
 .form-card .btn-email:disabled{opacity:.6;cursor:wait;transform:none}
-.call-bar .wa{background:#1faa53}
+.call-bar .wa{background:#0e7a3e}
 .tile figcaption{margin:0}
 @media(max-width:760px){
   .ind-actions .btn{flex:1 1 100%}
   .hero h1{font-size:clamp(2.35rem,11vw,2.7rem)}
   .proof b{font-size:1.25rem}
+}
+
+/* ---------- Speed + UI/UX sudhaar (29 Dec) ---------- */
+.skip-link{position:fixed;left:14px;top:-70px;z-index:100;background:#fff;color:var(--deep);font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);transition:top .2s}
+.skip-link:focus{top:12px}
+a:focus-visible,button:focus-visible,summary:focus-visible,.tile:focus-visible{outline:3px solid #4db2e8;outline-offset:3px;border-radius:8px}
+.btn:active,.ind-btn:active,.tile:active{transform:scale(.98)}
+.nav-links a.active{color:#fff}
+.nav-links a.active::after{right:0}
+section[id],.ind-btn[id]{scroll-margin-top:96px}
+.field-error{color:#b3261e;font-size:.84rem;font-weight:700}
+.field input[aria-invalid="true"]{border-color:#b3261e;background:#fdf3f2}
+.ind-media{background:linear-gradient(140deg,#063a5e,#147a5e)}
+.about-img{background:linear-gradient(140deg,#063a5e,#147a5e);border-radius:28px}
+footer a{padding:9px 0;min-height:44px;display:flex;align-items:center}
+.install-banner .ib-close{width:44px;height:44px}
+.install-banner .ib-install,.install-banner .ib-later{min-height:44px}
+/* Halka hero (phone/slow): CSS animation, 3D ka bojh nahi, look premium */
+.hero-bg{animation:heroPan 26s ease-in-out infinite alternate;will-change:transform}
+@keyframes heroPan{from{transform:scale(1.02) translateX(0)}to{transform:scale(1.1) translateX(-1.6%)}}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:1}
+.hero::before{width:520px;height:520px;right:-140px;top:-180px;background:radial-gradient(circle,rgba(77,178,232,.34),transparent 68%);animation:orbFloat 11s ease-in-out infinite alternate}
+.hero::after{width:440px;height:440px;left:-160px;bottom:-200px;background:radial-gradient(circle,rgba(122,199,79,.30),transparent 68%);animation:orbFloat 13s ease-in-out infinite alternate-reverse}
+@keyframes orbFloat{to{transform:translateY(34px) translateX(-22px)}}
+@media(max-width:760px){
+  .hero-in{padding:118px 0 54px}
+  .hero-side{height:196px;margin-top:6px}
+  .fc1{top:0;right:0}.fc2{bottom:0;right:auto;left:0}
+  .float-card{padding:12px 15px}
+  .hero-ctas .btn{flex:1 1 100%}
+}
+@media(max-width:430px){
+  .wrap{width:calc(100% - 32px)}
+  .hero-proof{gap:14px;padding:17px}
+  .proof{flex:1 1 42%;padding-right:6px}
+  .badge{font-size:.76rem;padding:7px 13px}
+  .ind-list{grid-template-columns:1fr}
+  .ind-btn{min-height:56px}
+  .gallery{grid-template-columns:1fr}
+  .tile{height:210px}
+  .tile:last-child{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-bg,.hero::before,.hero::after{animation:none}
 }

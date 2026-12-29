@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import HeroScene from './components/HeroScene.jsx';
-import { sendEmail, sendEmailFallback } from './utils/emailService.js';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { validateName, validatePhone } from './utils/validation.js';
 import './preview.css';
 
 // KailBrez Group — approved preview design (Space kailbrez-group-website)
@@ -9,6 +8,20 @@ import './preview.css';
 
 const WA = '918740867051';
 const waLink = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+const HeroScene = lazy(() => import('./components/HeroScene.jsx'));
+
+// 3D sirf badi screen + achha network + taqatwar device par; phone/slow par
+// halka CSS hero (design waisa hi, bojh kam).
+function shouldLoad3D() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (!window.matchMedia('(min-width: 900px)').matches) return false;
+  const conn = navigator.connection;
+  if (conn && (conn.saveData || ['slow-2g', '2g', '3g'].includes(conn.effectiveType))) return false;
+  if (navigator.deviceMemory && navigator.deviceMemory < 4) return false;
+  if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) return false;
+  return true;
+}
+
 const WA_GENERAL = waLink('Hello KAILBREZ Group, I would like to make an enquiry.');
 
 const ICON_PATHS = {
@@ -32,7 +45,7 @@ function IndustryIcon({ name }) {
 const INDUSTRIES = [
   {
     id: 'borewell', icon: 'water', short: 'Borewell Drilling', title: 'Borewell Drilling & Harvesting',
-    img: '/assets/borewell.jpg', alt: 'Borewell drilling rig at work by KailBrez Group',
+    img: '/assets/borewell.webp', alt: 'Borewell drilling rig at work by KailBrez Group',
     tag: 'Advanced drilling solutions and sustainable rainwater harvesting systems.',
     desc: 'We provide advanced borewell drilling services using state-of-the-art machinery, ensuring reliable water access. Our rainwater harvesting solutions help conserve nature’s most precious resource.',
     points: [
@@ -46,7 +59,7 @@ const INDUSTRIES = [
   },
   {
     id: 'pumps', icon: 'pump', short: 'Pipes & Pumps', title: 'Casing Pipes & Submersible Pump Solutions',
-    img: '/assets/pump.jpg', alt: 'Casing pipes and submersible pump supplied by KailBrez Group',
+    img: '/assets/pump.webp', alt: 'Casing pipes and submersible pump supplied by KailBrez Group',
     tag: 'High-quality pipes and efficient pumping systems for all needs.',
     desc: 'We offer a wide range of high-quality casing pipes and energy-efficient submersible pumps designed for durability and optimal performance in various conditions.',
     points: [
@@ -71,7 +84,7 @@ const INDUSTRIES = [
   },
   {
     id: 'paints', icon: 'paint', short: 'Paints & Coatings', title: 'Paints & Coatings',
-    img: '/assets/paints.jpg', alt: 'Exterior house painting with paints and coatings from KailBrez Group',
+    img: '/assets/paints.webp', alt: 'Exterior house painting with paints and coatings from KailBrez Group',
     tag: 'Vibrant, durable paints and protective coatings for every surface.',
     desc: 'Transform your spaces with our extensive collection of interior and exterior paints. We offer durable coatings that protect and beautify your property.',
     points: [
@@ -84,7 +97,7 @@ const INDUSTRIES = [
   },
   {
     id: 'solar', icon: 'solar', short: 'Solar Energy', title: 'Solar Energy Systems',
-    img: '/assets/solar.jpg', alt: 'Rooftop solar panels installed by KailBrez Group',
+    img: '/assets/solar.webp', alt: 'Rooftop solar panels installed by KailBrez Group',
     tag: 'Sustainable solar power solutions for residential and commercial use.',
     desc: 'Embrace sustainability with our cutting-edge solar energy solutions. We help you reduce energy costs while contributing to a greener planet.',
     points: [
@@ -155,6 +168,9 @@ export default function App() {
   const [form, setForm] = useState({ name: '', phone: '', industry: INDUSTRIES[0].title, message: '' });
   const [formNote, setFormNote] = useState('Your details are not saved here — they go straight to WhatsApp.');
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [show3D, setShow3D] = useState(false);
+  const [activeNav, setActiveNav] = useState('home');
   const rootRef = useRef(null);
   const [banner, setBanner] = useState(null);
   const [bannerShown, setBannerShown] = useState(false);
@@ -179,6 +195,27 @@ export default function App() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoad3D()) return undefined;
+    let idleId; let timerId;
+    const start = () => setShow3D(true);
+    if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(start, { timeout: 1800 });
+    else timerId = setTimeout(start, 900);
+    return () => {
+      if (idleId) window.cancelIdleCallback(idleId);
+      if (timerId) clearTimeout(timerId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const ids = ['home', 'about', 'industries', 'team', 'gallery', 'faq', 'contact'];
+    const io = new IntersectionObserver((es) => {
+      es.forEach((en) => { if (en.isIntersecting) setActiveNav(en.target.id); });
+    }, { rootMargin: '-38% 0px -55% 0px' });
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
   }, []);
 
   useEffect(() => {
@@ -264,13 +301,46 @@ export default function App() {
       if (btn) btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   };
+  const onTabKeyDown = (e, i) => {
+    const last = INDUSTRIES.length - 1;
+    let next = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = i === last ? 0 : i + 1;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = i === 0 ? last : i - 1;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = last;
+    if (next === null) return;
+    e.preventDefault();
+    selectIndustry(next);
+    document.getElementById(INDUSTRIES[next].id)?.focus();
+  };
   const openIndustry = (i) => {
     selectIndustry(i, true);
     document.getElementById('industries')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const validateForm = () => {
+    const next = {};
+    if (!form.name.trim()) next.name = 'Please enter your name.';
+    else if (!validateName(form.name)) next.name = 'Name should be at least 2 characters.';
+    if (!form.phone.trim()) next.phone = 'Please enter your mobile number.';
+    else if (!validatePhone(form.phone)) next.phone = 'Enter a valid 10-digit mobile number.';
+    setErrors(next);
+    if (next.name) document.getElementById('fName')?.focus();
+    else if (next.phone) document.getElementById('fPhone')?.focus();
+    if (Object.keys(next).length) {
+      setFormNote('Please fix the highlighted fields, then send again.');
+      return false;
+    }
+    return true;
+  };
+  const updateField = (key, value) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors((er) => (er[key] ? { ...er, [key]: undefined } : er));
+  };
+
   const submitWhatsApp = (e) => {
     e.preventDefault();
+    if (!validateForm()) return;
     const lines = ['Hello KAILBREZ Group, I would like to make an enquiry.', `Industry: ${form.industry}`];
     if (form.name.trim()) lines.push(`Name: ${form.name.trim()}`);
     if (form.phone.trim()) lines.push(`Mobile: ${form.phone.trim()}`);
@@ -280,12 +350,14 @@ export default function App() {
   };
 
   const submitEmail = async () => {
+    if (!validateForm()) return;
     setSendingEmail(true);
     const payload = {
       name: form.name.trim(), email: '', phone: form.phone.trim(),
       service: form.industry, message: form.message.trim(),
     };
     try {
+      const { sendEmail, sendEmailFallback } = await import('./utils/emailService.js');
       const result = await sendEmail(payload);
       if (result.success) {
         setFormNote('Enquiry sent by email. Thank you — we will get back to you soon.');
@@ -294,6 +366,7 @@ export default function App() {
         setFormNote('Opening your email app — just press Send there. Thank you!');
       }
     } catch {
+      const { sendEmailFallback } = await import('./utils/emailService.js');
       sendEmailFallback(payload);
       setFormNote('Opening your email app — just press Send there. Thank you!');
     } finally {
@@ -306,14 +379,18 @@ export default function App() {
 
   return (
     <div ref={rootRef}>
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className={`nav${scrolled ? ' scrolled' : ''}`} id="nav">
         <div className="wrap nav-in">
           <a className="logo" href="#home" aria-label="KAILBREZ Group home">
-            <img src="/assets/logo.png" alt="KAILBREZ" width="920" height="222" />
+            <img src="/assets/logo.webp" alt="KAILBREZ" width="560" height="130" fetchPriority="high" />
           </a>
           <nav className="nav-links" aria-label="Main">
-            <a href="#home">Home</a><a href="#about">About</a><a href="#industries">Industries</a>
-            <a href="#team">Team</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a>
+            {[['home', 'Home'], ['about', 'About'], ['industries', 'Industries'],
+              ['team', 'Team'], ['gallery', 'Gallery'], ['faq', 'FAQ']].map(([id, label]) => (
+              <a key={id} href={`#${id}`} className={activeNav === id ? 'active' : undefined}
+                aria-current={activeNav === id ? 'true' : undefined}>{label}</a>
+            ))}
           </nav>
           <a className="btn btn-green" href="#contact">Contact</a>
           <button type="button" className="burger" aria-label="Open menu" aria-expanded={menuOpen}
@@ -329,10 +406,10 @@ export default function App() {
         </nav>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" id="home">
           <div className="hero-bg" aria-hidden="true" />
-          <HeroScene />
+          {show3D && (<Suspense fallback={null}><HeroScene /></Suspense>)}
           <div className="wrap hero-in">
             <div>
               <span className="badge"><i /> 5 INDUSTRIES · ONE GROUP</span>
@@ -417,7 +494,8 @@ export default function App() {
               <div className="ind-list" role="tablist" aria-label="Industries">
                 {INDUSTRIES.map((x, i) => (
                   <button key={x.id} type="button" id={x.id} role="tab" aria-label={x.title}
-                    aria-selected={i === activeInd}
+                    aria-selected={i === activeInd} tabIndex={i === activeInd ? 0 : -1}
+                    onKeyDown={(e) => onTabKeyDown(e, i)}
                     className={`ind-btn${i === activeInd ? ' active' : ''}`}
                     onClick={() => selectIndustry(i, true)}>
                     <span className="n">0{i + 1}</span>
@@ -455,7 +533,7 @@ export default function App() {
           <div className="wrap">
             <div className="about-grid">
               <div className="about-img reveal">
-                <img src="/assets/skyline.jpg" alt="KailBrez Group — borewell, pumps, sanitary, paints and solar under one roof" width="1200" height="900" loading="lazy" decoding="async" />
+                <img src="/assets/skyline.webp" alt="KailBrez Group — borewell, pumps, sanitary, paints and solar under one roof" width="1200" height="900" loading="lazy" decoding="async" />
                 <div className="about-chip"><b>KailBrez Group</b><span>Building Trust, Creating Future</span></div>
               </div>
               <div className="about-copy reveal">
@@ -605,7 +683,7 @@ export default function App() {
                   <div><small>Email Us</small><b>info@kailbrez.com</b></div>
                 </a>
                 <a className="c-row" href={WA_GENERAL} target="_blank" rel="noopener noreferrer">
-                  <div className="ic" style={{ background: '#1faa53' }}><WhatsAppGlyph /></div>
+                  <div className="ic" style={{ background: '#0e7a3e' }}><WhatsAppGlyph /></div>
                   <div><small>WhatsApp</small><b>Chat on WhatsApp</b></div>
                 </a>
                 <div className="c-row">
@@ -632,12 +710,17 @@ export default function App() {
                 <div className="field">
                   <label htmlFor="fName">Your name</label>
                   <input id="fName" type="text" placeholder="e.g. Ramesh Kumar" autoComplete="name"
-                    value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+                    aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'fNameError' : undefined}
+                    value={form.name} onChange={(e) => updateField('name', e.target.value)} />
+                  {errors.name && <span className="field-error" id="fNameError" role="alert">{errors.name}</span>}
                 </div>
                 <div className="field">
                   <label htmlFor="fPhone">Mobile number</label>
                   <input id="fPhone" type="tel" placeholder="e.g. 98765 43210" autoComplete="tel"
-                    value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                    inputMode="numeric" maxLength={15}
+                    aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'fPhoneError' : undefined}
+                    value={form.phone} onChange={(e) => updateField('phone', e.target.value)} />
+                  {errors.phone && <span className="field-error" id="fPhoneError" role="alert">{errors.phone}</span>}
                 </div>
                 <div className="field full">
                   <label htmlFor="fIndustry">Which industry is your enquiry for?</label>
@@ -670,7 +753,7 @@ export default function App() {
           <div className="foot-grid">
             <div>
               <a className="logo logo-footer" href="#home" aria-label="KAILBREZ Group home" style={{ marginBottom: 18 }}>
-                <img src="/assets/logo.png" alt="KAILBREZ" width="920" height="222" loading="lazy" decoding="async" />
+                <img src="/assets/logo.webp" alt="KAILBREZ" width="560" height="130" loading="lazy" decoding="async" />
               </a>
               <p style={{ maxWidth: 340, lineHeight: 1.7 }}>Building Trust, Creating Future. Borewell drilling, casing pipes &amp; submersible pumps, sanitary &amp; hardware, paints and rooftop solar for farmers, contractors and homeowners.</p>
               <address style={{ fontStyle: 'normal', lineHeight: 1.75, marginTop: 16, fontWeight: 600 }}>

@@ -1,11 +1,12 @@
 /* KailBrez Group service worker — root scope (served from /sw.js) */
-const CACHE = 'kailbrez-v2-preview-design';
+const CACHE = 'kailbrez-v3-speed-ux';
 const CORE = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
   '/favicon.png',
-  '/assets/logo.png',
+  '/assets/logo.webp',
+  '/assets/skyline.webp',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
   '/icons/apple-touch-icon.png'
