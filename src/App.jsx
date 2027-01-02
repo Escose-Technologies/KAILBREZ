@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { validateName, validatePhone } from './utils/validation.js';
+import BorewellCalculator from './components/BorewellCalculator.jsx';
 import './preview.css';
 
 // KailBrez Group — approved preview design (Space kailbrez-group-website)
@@ -210,7 +211,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const ids = ['home', 'about', 'industries', 'team', 'gallery', 'faq', 'contact'];
+    const ids = ['home', 'about', 'industries', 'calculator', 'team', 'gallery', 'faq', 'contact'];
     const io = new IntersectionObserver((es) => {
       es.forEach((en) => { if (en.isIntersecting) setActiveNav(en.target.id); });
     }, { rootMargin: '-38% 0px -55% 0px' });
@@ -387,7 +388,7 @@ export default function App() {
           </a>
           <nav className="nav-links" aria-label="Main">
             {[['home', 'Home'], ['about', 'About'], ['industries', 'Industries'],
-              ['team', 'Team'], ['gallery', 'Gallery'], ['faq', 'FAQ']].map(([id, label]) => (
+              ['calculator', 'Calculator'], ['team', 'Team'], ['gallery', 'Gallery'], ['faq', 'FAQ']].map(([id, label]) => (
               <a key={id} href={`#${id}`} className={activeNav === id ? 'active' : undefined}
                 aria-current={activeNav === id ? 'true' : undefined}>{label}</a>
             ))}
@@ -397,7 +398,7 @@ export default function App() {
             onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? '✕' : '☰'}</button>
         </div>
         <nav className={`mobile-menu${menuOpen ? ' open' : ''}`} aria-label="Mobile">
-          {[['#home', 'Home'], ['#about', 'About'], ['#industries', 'Industries'], ['#team', 'Team'],
+          {[['#home', 'Home'], ['#about', 'About'], ['#industries', 'Industries'], ['#calculator', 'बोरवेल कैलकुलेटर'], ['#team', 'Team'],
             ['#gallery', 'Gallery'], ['#testimonials', 'Testimonials'], ['#faq', 'FAQ'], ['#contact', 'Contact']]
             .map(([href, label]) => (
               <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
@@ -526,6 +527,18 @@ export default function App() {
                 </div>
               </article>
             </div>
+          </div>
+        </section>
+
+        <section className="sec bw-sec" id="calculator">
+          <div className="wrap">
+            <div className="sec-head center reveal">
+              <span className="kicker">Borewell Cost Calculator</span>
+              <h2>बोरवेल का खर्च <span className="grad-text">पहले जानिए</span></h2>
+              <p>Borewell drilling, casing, pipe aur pump ka andaaz kharcha
+                Hindi calculator se turant nikaaliye — poori jaankari WhatsApp par milegi.</p>
+            </div>
+            <BorewellCalculator />
           </div>
         </section>
 

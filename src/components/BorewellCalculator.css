@@ -1,0 +1,30 @@
+/* Borewell Cost Calculator — Hindi, KailBrez green-blue */
+.bw-sec{background:linear-gradient(180deg,#fbfdfb,#eef6f1)}
+.bw-calc{max-width:640px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+.bw-head{background:linear-gradient(135deg,#0b6e4f,#0b4f8a);color:#fff;padding:24px 28px}
+.bw-head h3{font-size:1.55rem}
+.bw-head p{color:#d9ecf7;margin-top:5px;font-size:.98rem}
+.bw-body{padding:8px 28px 28px}
+.bw-field{margin-top:18px}
+.bw-label{font-weight:800;font-size:.92rem;display:block;margin-bottom:8px;color:var(--text)}
+.bw-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bw-row .bw-label{margin-bottom:4px}
+.bw-val{font-weight:800;color:#0b6e4f;white-space:nowrap}
+.bw-field input[type="text"]{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:13px;padding:13px 15px;background:#f7fbf7;color:var(--text);min-height:50px}
+.bw-field input[type="text"]:focus{outline:2px solid #1b8fd6;border-color:transparent;background:#fff}
+.bw-field input[type="range"]{width:100%;accent-color:#0b6e4f;min-height:36px;cursor:pointer}
+.bw-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bw-chip{border:1.5px solid var(--line);background:#f2f8f3;color:var(--text);padding:10px 15px;border-radius:999px;font-size:.92rem;font-weight:700;min-height:44px;transition:.2s}
+.bw-chip:hover{border-color:#a9d98f}
+.bw-chip.on{background:#0b6e4f;color:#fff;border-color:#0b6e4f}
+.bw-total{margin-top:22px;background:linear-gradient(135deg,#0b6e4f,#0b4f8a);color:#fff;border-radius:16px;padding:18px;text-align:center}
+.bw-total span{display:block;font-size:.88rem;color:#d9ecf7;font-weight:700}
+.bw-total strong{display:block;font-family:Sora,Manrope,sans-serif;font-size:clamp(1.45rem,5.4vw,1.9rem);margin:5px 0}
+.bw-wa{display:flex;align-items:center;justify-content:center;margin-top:13px;background:#0e7a3e;color:#fff;border-radius:14px;padding:16px;font-size:1.05rem;font-weight:800;min-height:56px;box-shadow:0 14px 30px -12px rgba(14,122,62,.65);transition:transform .2s}
+.bw-wa:hover{transform:translateY(-2px)}
+.bw-note{font-size:.86rem;color:var(--muted);line-height:1.65;margin-top:15px}
+@media(max-width:760px){
+  .bw-head{padding:20px}
+  .bw-body{padding:4px 18px 22px}
+  .bw-chip{padding:10px 13px}
+}
